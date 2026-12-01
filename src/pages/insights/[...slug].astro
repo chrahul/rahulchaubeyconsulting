@@ -134,6 +134,36 @@ const { Content } = await render(entry);
     border: 1px solid var(--rule);
   }
 
+  .prose :global(table) {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    margin-block: 2em;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .prose :global(th),
+  .prose :global(td) {
+    padding: 0.6em 0.9em;
+    border: 1px solid var(--rule);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .prose :global(th) {
+    background: var(--paper);
+    color: var(--graphite);
+    font-weight: 600;
+  }
+
+  .prose :global(hr) {
+    margin-block: 2.5em;
+    border: 0;
+    border-top: 1px solid var(--rule);
+  }
+
   @media (max-width: 760px) {
     .prose {
       font-size: 1rem;
