@@ -7,12 +7,16 @@ import "../styles/global.css";
 interface Props {
   title?: string;
   description?: string;
+  image?: string;
 }
 
 const {
   title = "Rahul Chaubey Consulting — Cloud, AI and technology career advisory",
   description = "Rahul Chaubey advises technology professionals on their next career move, and organisations on Cloud and AI, drawing on twenty years across AWS, Microsoft, Oracle and IBM ecosystems.",
+  image,
 } = Astro.props;
+
+const ogImage = image ? new URL(image, Astro.site).href : undefined;
 
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -33,7 +37,11 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta name="twitter:card" content="summary" />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    {ogImage && <meta property="og:image:width" content="1200" />}
+    {ogImage && <meta property="og:image:height" content="627" />}
+    <meta name="twitter:card" content={ogImage ? "summary_large_image" : "summary"} />
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>

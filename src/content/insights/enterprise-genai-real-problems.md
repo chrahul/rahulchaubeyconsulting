@@ -8,6 +8,7 @@ tags:
   - FinOps
   - Cloud Architecture
   - AI Governance
+image: /images/insights/enterprise-genai-real-problems-og.png
 draft: false
 ---
 There is no shortage of articles and videos listing generic GenAI challenges. Many of them are good. I am not going to repeat them.
@@ -26,6 +27,8 @@ I have split the research into two connected areas:
 
 1. **Enterprise GenAI implementation problems.** The engineering, architecture, security, operational and organisational problems that appear when you move from proof of concept to production.
 2. **GenAI FinOps problems.** How enterprises struggle to measure, allocate, forecast, control and optimise what AI actually costs.
+
+![Four findings: at least 50% of GenAI projects abandoned after proof of concept (Gartner), 93% of organisations exceed their AI budgets (McKinsey), 42% of leaders have only partial visibility into AI spend (KPMG), 98% of FinOps teams now manage AI spend (FinOps Foundation)](/images/insights/enterprise-genai-real-problems-og.png)
 
 ---
 
