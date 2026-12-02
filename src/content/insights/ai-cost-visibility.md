@@ -1,6 +1,6 @@
 ---
 title: "Nobody in the Building Can Tell You What AI Actually Costs"
-description: "AI FinOps series, part 1. Every AI provider now reports cost and usage. So why can't most enterprises explain where their AI money went? A look at the real visibility problem before anyone builds anything."
+description: "AI FinOps series, part 1. Every AI provider now reports cost and usage. So why do enterprises still struggle to explain where their AI money went? A look at the real visibility problem before anyone builds anything."
 pubDate: 2026-12-02
 tags:
   - AI FinOps
@@ -67,7 +67,12 @@ Each provider gives a correct number. Add them up and you have a total. But the 
 
 These are not billing questions. They are accountability questions.
 
-And the evidence says most organisations cannot answer them yet. KPMG's 2026 survey of 2,145 senior leaders found that 42% have only partial visibility into AI spending. McKinsey's research found that 93% of respondents had exceeded their AI budgets, and that only 20 to 25% of companies have mature AI FinOps practices in place.
+Two recent surveys suggest many organisations cannot answer them yet. They asked different people, so I am keeping them separate:
+
+- **KPMG** surveyed 2,145 C-suite and senior business leaders in 20 markets in April and May 2026. 42% said they have only partial visibility into AI spending, and 23% said they struggle with usage-based costs.
+- **McKinsey** ran a smaller Enterprise AI FinOps survey in May 2026, with 120 enterprise participants and 75 qualified respondents across five industries. 93% of respondents reported exceeding their AI budgets, and McKinsey puts the share of companies with mature AI FinOps practices at only 20 to 25%.
+
+Neither survey represents every enterprise. But both point the same way.
 
 **Knowing what you paid is not the same as knowing what it paid for.**
 
@@ -79,7 +84,7 @@ It is easy to say "AI is expensive, so it is hard to track." That is a weak expl
 
 ### 2.1 The same request can cost very different amounts
 
-With a traditional application on EC2, you know the instance type and how long it ran. The bill is predictable even when traffic moves.
+With a traditional application on EC2, you know the instance type and how long it ran. The cost is easier to estimate, because the infrastructure configuration and running time are known.
 
 AI does not work like that. Two users hit the same model endpoint:
 
@@ -96,7 +101,7 @@ This is where agents change the picture.
 
 ![A customer asks a support agent "Where is my refund?". The agent makes three model calls, one knowledge base search and one order system call before answering.](/images/insights/finops1-one-question-many-calls.png)
 
-The customer asked one question. Behind it, the agent understood the request, searched a knowledge base, checked the order system, validated the result and wrote the answer. That is three model calls plus two other paid services, for one customer interaction.
+The customer asked one question. Behind it, the agent understood the request, searched a knowledge base, checked the order system, validated the result and wrote the answer. That is three model calls for one customer interaction. The knowledge base search and the order lookup may add their own infrastructure or service costs on top, depending on how they are built.
 
 So there are three different things to measure, and they are easy to confuse:
 
@@ -114,9 +119,25 @@ Platform teams like shared endpoints. One deployment, one set of guardrails, eas
 
 ![Four applications (Finance, HR, Support, Engineering) all call one shared model endpoint, which produces one line on the bill. Who used what?](/images/insights/finops1-shared-endpoint.png)
 
-The provider measures the consumption perfectly well. The problem is that the bill line says "Model X: $42,000", and the business wants to know how much of that was the invoice bot and how much was the HR assistant.
+The provider measures the consumption perfectly well. How it groups that on the bill depends on the provider and its billing dimensions: by model, by deployment, by usage type. In the simplest case it is one line, "Model X: $42,000". But the business wants a split like this:
 
-OpenAI's own documentation says it plainly: if several applications use the same project or API key, the total for that project or key cannot tell you which application made a request.
+| Application | Share of consumption |
+|---|---|
+| Finance invoice bot | 50% |
+| HR employee assistant | 20% |
+| Support refund agent | 25% |
+| Engineering code assistant | 5% |
+| **Total** | **100%** |
+
+*Illustrative distribution, not measured results.*
+
+If the provider only sees one shared boundary, such as one deployment, one API key or one IAM role, it cannot produce that table. The enterprise has to supply the extra usage information that tells the applications apart.
+
+OpenAI's documentation is a good example of the distinction:
+
+- OpenAI can report usage and spend by project, API key and other dimensions it records.
+- It does not know your internal application structure.
+- If several applications share the same project or key, the total for that boundary cannot tell you which application made a request.
 
 The provider is not blind. It simply does not know your business structure unless you tell it.
 
@@ -141,9 +162,17 @@ This one is easy to miss, and it matters a lot.
 
 ![Model tokens are the visible part above the line. Below it: embeddings, vector database, orchestration and compute, storage, network and monitoring, and the people who build and run it.](/images/insights/finops1-model-cost-is-one-slice.png)
 
-A production RAG application or agent does not run on tokens alone. It needs embeddings, a vector database, compute for orchestration, storage, networking, monitoring and people to build and run it.
+A production RAG application or agent does not run on tokens alone. It helps to think of AI cost in three categories:
 
-The FinOps Foundation's paper on direct model provider APIs estimates that these surrounding costs can be **40 to 60% of feature spend** in RAG and agentic systems. Its newer Total Cost of AI work goes further and argues that cost has to be measured at the product level, including the delivery effort that most AI cost reports leave out.
+| Cost category | Examples |
+|---|---|
+| Model consumption | Input and output tokens, embeddings, inference |
+| Supporting infrastructure | Vector databases, compute, storage, networking, orchestration, monitoring |
+| People and operations | Engineering, platform operations, evaluation, ongoing maintenance |
+
+How big is the second category? The FinOps Foundation's paper on direct model provider APIs estimates that this surrounding infrastructure can be **40 to 60% of feature spend in production RAG and agentic systems**. That is a range for those architectures, not a rule for every AI application. Its newer Total Cost of AI work adds the third category and argues that cost has to be measured at the product level, including the delivery effort that most AI cost reports leave out.
+
+If AI FinOps only tracks the first row, it is token accounting, not cost management.
 
 So even a perfect model bill can understate what an AI capability really costs by a wide margin.
 
@@ -157,34 +186,60 @@ Before anyone proposes a new platform, it is only fair to look at what already e
 
 AWS now has several native ways to attribute Bedrock cost:
 
-- **IAM principal attribution.** Bedrock records which IAM user or role made each call, and that identity appears in the Cost and Usage Report (CUR 2.0). Tag the role with team or cost centre, and the bill is split for you.
+- **IAM principal attribution.** Bedrock records which IAM user or role made each call. That identity, and the tags on it, appear in the Cost and Usage Report (CUR 2.0) and in Cost Explorer once you enable it. Tag the role with team or cost centre, and the bill is split for you. Allow a day or two: activated tags take 24 to 48 hours to show up.
 - **Application inference profiles.** You create a tagged profile per application and call it instead of the raw model. Costs then show up per application in Cost Explorer and CUR.
-- **Projects and Workspaces**, which group cost by application for supported Bedrock APIs. A single project can span many models.
+- **Projects**, which group cost by application for the newer Responses and Chat Completions APIs. A single project can span many models.
 - **Per-request metadata tagging**, where each call carries tags such as team, feature or environment, recorded in the model invocation logs.
 
-Two details matter for finance. First, the billing data is aggregated. AWS says clearly that CUR does not contain per-request line items. It aggregates by usage type over an hour or a day. Per-prompt detail lives only in the invocation logs, and you convert those tokens to cost yourself. Second, the per-call tagging is opt-in. AWS's own best-practice guide warns that Bedrock does not reject calls that omit the tags, and that relying on every developer to set them consistently produces gaps that are hard to fix later.
+These are not interchangeable. They work with different APIs and give you different levels of detail:
 
-AWS recommends combining the two: a native method for invoice-accurate dollars, plus request metadata for per-prompt detail.
+| Mechanism | What it gives you | Finest detail | Watch out for |
+|---|---|---|---|
+| IAM principal attribution | Billed dollars per calling role or user | Per usage type, per hour or day | Behind a shared gateway, everything shows as the gateway's role |
+| Application inference profiles | Billed dollars per tagged application | Per usage type, per day | InvokeModel and Converse only. Tags are not retroactive |
+| Projects | Billed dollars per project | Aggregated, like the others | For Responses and Chat Completions APIs |
+| Request metadata | Tokens per request, with your tags | Per request | In the invocation logs, not the bill. You calculate the cost yourself |
+
+The last row deserves extra attention. AWS says clearly that CUR does not contain per-request line items, so per-prompt detail lives only in the invocation logs. And request metadata is opt-in. Bedrock does not reject a call that leaves the tags out. The call succeeds, the money is spent, and nobody knows who spent it. AWS's own best-practice guide warns that relying on every developer to set these tags consistently produces gaps that are hard to fix later.
+
+That is not a tooling gap. It is a governance gap, and no dashboard fixes it.
+
+AWS recommends combining the two: a native billing method for invoice-accurate dollars, plus request metadata for per-prompt detail.
 
 **What this means:** on AWS alone, you do not need to build anything to know which team or application spent what. You need discipline in how roles, profiles and tags are set up.
 
 ### Microsoft Azure
 
-Microsoft Foundry now shows estimated costs across projects, individual agents and model deployments. Every Foundry project is automatically associated with a project tag on its usage, so FinOps teams can filter Azure Cost Analysis by project. For organisations using Azure API Management as an AI gateway, it can emit token metrics by API, product, user, subscription and backend.
+Microsoft Foundry now shows costs across projects, individual agents and model deployments. Every Foundry project is automatically associated with a project tag on its usage, so FinOps teams can filter Azure Cost Analysis by project. For organisations using Azure API Management as an AI gateway, it can emit token metrics by API, product, user, subscription and backend.
 
-But read the fine print. Microsoft states that these Foundry figures are estimates for operating decisions, and that Cost Management and the invoiced charges remain the system of record for financial reconciliation. The agent cost estimates currently exclude some agent types. And in Azure Cost Management generally, tags are only applied to usage while the tag exists. They are not applied to history.
+But read the fine print, because these are not all the same kind of number:
 
-**What this means:** Azure gives you strong project, agent and model visibility. You still have to check what is included, and reconcile the estimates to the invoice.
+- **Billed cost** comes from Azure Cost Management. Microsoft says Cost Management and the invoiced charges remain the system of record for financial reconciliation.
+- **Agent-level cost** is an estimate, derived from model usage and pricing. Microsoft describes these figures as estimates for operating decisions. The agent estimates currently exclude prompt agents and agents built outside Foundry.
+- **An agent's model cost is not the agent's full cost.** Microsoft's pricing page says tools and knowledge connections, such as Azure AI Search, are charged separately, and hosted agents are billed on the container compute they use.
+
+One more detail: in Azure Cost Management, tags only apply to usage from the time the tag exists. They are not applied to history.
+
+**What this means:** Azure gives you strong project, agent and model visibility. You still have to know which numbers are billed and which are estimated, what each one excludes, and reconcile the estimates to the invoice.
 
 ### Google Cloud
 
-Google's approach is built around exporting Cloud Billing data to BigQuery: standard usage cost, detailed usage cost with resource-level information, pricing data, and a FOCUS export in preview. Vertex AI also lets you attach custom labels, such as team or cost centre, to individual API calls.
+Google's approach is built around exporting Cloud Billing data to BigQuery: standard usage cost, detailed usage cost with resource-level information, pricing data, and a FOCUS export in preview. Billing data sits next to the rest of the enterprise data, ready to join.
 
-That gives a data team a very good foundation. Billing data sits next to the rest of the enterprise data, ready to join.
+Google has also gone further than most on per-request attribution. Vertex AI supports two kinds of labels on individual API calls, and they behave differently:
 
-One caution for anyone building financial reports on it: Google states that there are no delivery or latency guarantees for the export to BigQuery.
+| | Request body labels | Header labels |
+|---|---|---|
+| Reaches Cloud Billing | Yes | No, never |
+| Reaches request logs | Yes (partner models: billing only) | Yes |
+| Pay-as-you-go traffic | Yes | Yes |
+| Provisioned Throughput | Silently ignored | Yes |
 
-**What this means:** excellent raw material, but the joining, the business context and the timing rules are yours to design.
+So request body labels let you break down **billed** charges by team or feature, which is exactly what finance wants. But there are limits. They work only for specific models and API methods, sending them to an unsupported model returns an error, and traffic on Provisioned Throughput ignores them. Header labels work in more cases, but only reach the logs.
+
+One more caution for anyone building financial reports on this: Google states that there are no delivery or latency guarantees for the billing export to BigQuery.
+
+**What this means:** Google offers real per-request billing attribution where it is supported. Where it is not supported, you are back to logs, and the joining and timing rules are yours to design.
 
 ### OpenAI API
 
@@ -200,7 +255,7 @@ One commercial detail is worth knowing. If you use Scale Tier, the bundle cost i
 |---|---|---|---|---|
 | Billed cost per service | Yes | Yes | Yes | Yes |
 | Split by team or application | IAM roles, tagged profiles | Projects, tags | Projects, labels | Projects, keys |
-| Per-request token detail | Invocation logs | Monitoring and gateway metrics | Request labels in logs | API responses and usage data |
+| Per-request token detail | Invocation logs | Monitoring and gateway metrics | Request logs, and billing labels where supported | API responses and usage data |
 | Invoice-level billing export | CUR 2.0 | Cost exports | BigQuery export | Usage export |
 | One view across all four | No | No | No | No |
 
@@ -208,21 +263,25 @@ The last row is the point. Every provider is getting better at answering questio
 
 ---
 
-## 4. The real gap: two data streams that do not meet
+## 4. Two views of AI spend: operational consumption and financial cost
 
 Here is the finding that changed how I think about this problem.
 
-There is no shortage of data. The difficulty is that the useful data comes in two separate streams, and they are built for different jobs.
+There is no shortage of data. The difficulty is that it comes as two different views, built for different jobs. Each provider implements them differently, but the pattern is the same.
 
-![Usage records arrive within minutes, per request, with estimated cost. Billed cost arrives hours to a day later, aggregated, and is the real money. Reconciling the two exposes the gap: retries, price changes and calls nobody tagged.](/images/insights/finops1-usage-vs-billed-cost.png)
+![Operational consumption is per request, arrives quickly and carries an estimated cost. Financial cost is usually aggregated, arrives later and is the real money. Reconciling the two exposes the gap: retries, price changes and calls nobody tagged.](/images/insights/finops1-usage-vs-billed-cost.png)
 
-**Usage records** are detailed. They tell you which caller, which model and how many tokens, request by request, often within minutes. But the cost on them is something you calculate, so it is an estimate.
+**Operational consumption** is detailed. It tells you which caller, which model and how many tokens, request by request, usually quickly. But the cost on it is something you calculate, so it is an estimate.
 
-**Billed cost** is the real money. But it is aggregated by usage type and time period, it carries no request ID, and it arrives later.
+**Financial cost** is the real money. But it is usually aggregated by usage type and time period, and it arrives later.
+
+AWS is the clearest example: invocation logs on one side, an aggregated CUR with no per-request lines on the other. Azure separates billed cost in Cost Management from estimated agent costs in Foundry. Google narrows the gap, because request body labels can carry your tags into the bill itself, but only for supported models and traffic. OpenAI offers usage and spend views with different dimensions.
+
+The details differ. The question does not: does the detailed view add up to the real bill?
 
 Engineering trusts the first. Finance trusts the second. If the two numbers never meet, neither side trusts the other's report, and the CFO's question stays unanswered.
 
-Connecting them is called reconciliation, and it is where most published solutions go quiet. Even the providers say so. AWS describes joining invocation logs to CUR at the model and usage-type level for invoice-accurate totals. Microsoft says the invoice remains the system of record. In other words, the work of making the detailed view add up to the real bill is left to you.
+Connecting them is called reconciliation, and it is where most published solutions go quiet. The providers are honest about it. AWS describes joining invocation logs to CUR at the model and usage-type level for invoice-accurate totals. Microsoft says the invoice remains the system of record. In other words, the work of making the detailed view add up to the real bill is left to you.
 
 ---
 
@@ -293,11 +352,11 @@ If you are a CFO, CTO or architect dealing with this right now, I would like to 
 **Industry research**
 
 - KPMG, [Growing adoption signals progress as cost visibility and accountability drive AI value](https://kpmg.com/xx/en/media/press-releases/2026/06/growing-adoption-signals-progress-as-cost-visibility-and-accountability-drive-ai-value.html), June 2026
-- McKinsey, [The cost of intelligence: How CIOs can manage AI demand at scale](https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-cost-of-intelligence-how-cios-can-manage-ai-demand-at-scale), July 2026
+- McKinsey, [The cost of intelligence: How CIOs can manage AI demand at scale](https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-cost-of-intelligence-how-cios-can-manage-ai-demand-at-scale), July 2026 (Enterprise AI FinOps survey, May 2026)
 - FinOps Foundation, [Managing AI Token Costs from Direct Model Provider APIs](https://www.finops.org/wg/token-economics-saas/)
 - FinOps Foundation, [The Total Cost of AI (TCA) and per Product TCA](https://www.finops.org/?p=31510)
 - FinOps Foundation, [How to Build a Generative AI Cost and Usage Tracker](https://www.finops.org/wg/how-to-build-a-generative-ai-cost-and-usage-tracker/)
-- FinOps Foundation, [FOCUS specification](https://focus.finops.org/)
+- [FinOps Open Cost and Usage Specification (FOCUS)](https://focus.finops.org/)
 
 **AWS**
 
@@ -313,6 +372,7 @@ If you are a CFO, CTO or architect dealing with this right now, I would like to 
 - [Manage costs in Microsoft Foundry](https://learn.microsoft.com/azure/foundry/concepts/manage-costs)
 - [The economics of agent optimization: how AI agent governance controls cost and proves ROI](https://azure.microsoft.com/en-us/blog/the-economics-of-agent-optimization-how-ai-agent-governance-controls-cost-and-proves-roi/)
 - [Understand Cost Management data](https://learn.microsoft.com/azure/cost-management-billing/costs/understand-cost-mgt-data)
+- [Foundry Agent Service pricing](https://azure.microsoft.com/en-us/pricing/details/foundry-agent-service/)
 
 **Google Cloud**
 
