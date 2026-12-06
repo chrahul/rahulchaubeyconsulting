@@ -1,0 +1,220 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+
+// Cloud2Agent pre-sales call page. Shared with prospects BEFORE the 1:1 call so they arrive prepared.
+// Not linked from the main navigation on purpose.
+// To add the video: upload it to YouTube as "Unlisted" and paste only the video ID below
+// (the part after "v=" in the link, e.g. https://www.youtube.com/watch?v=AbC123xyz -> "AbC123xyz").
+const VIDEO_ID = "";
+const CALENDLY = "https://calendly.com/discover-devops";
+const WHATSAPP = "918919259066";
+const WA_LINK = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hi Rahul, I watched the Cloud2Agent pre-call video and have a question.")}`;
+---
+
+<BaseLayout
+  title="Before your call with Rahul – Cloud2Agent | Rahul Chaubey Consulting"
+  description="Watch this short video before your 1:1 call about Cloud2Agent, the live Agentic AI program for experienced Cloud and DevOps professionals."
+>
+  <Header />
+  <main id="main">
+
+<!-- VIDEO -->
+<section class="hero first">
+  <div class="wrap">
+    <p class="eyebrow">Before your 1:1 call · Cloud2Agent</p>
+    <h1>Watch this before we speak</h1>
+    <p class="sub">So we can use our call for <em>your</em> questions, not the basics.</p>
+
+    <div class="video">
+      {VIDEO_ID ? (
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${VIDEO_ID}?rel=0`}
+          title="Cloud2Agent: what happens in the program"
+          loading="lazy"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      ) : (
+        <div class="video-soon">
+          <strong>Video coming soon</strong>
+          <span>Meanwhile, read the answers below and see the <a href="/agentic-ai-course/">full program page</a>.</span>
+        </div>
+      )}
+    </div>
+
+    <div class="chapters">
+      <p class="eyebrow" style="margin-bottom:10px">In this video</p>
+      <ol>
+        <li>Who Cloud2Agent is for, and who it is not for</li>
+        <li>What happens across the 10 weekends</li>
+        <li>The method: your Cloud and DevOps experience plus the AI layer</li>
+        <li>What you walk away with</li>
+        <li>How we get you there, step by step</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- 4 QUESTIONS -->
+<section id="questions" class="faq">
+  <div class="wrap narrow">
+    <p class="eyebrow">Your four big questions</p>
+    <h2>Straight answers before we talk</h2>
+
+    <details open>
+      <summary>Will this work for me?</summary>
+      <p>It works when you bring real-world experience. Cloud2Agent does not teach Cloud, Linux or programming from scratch. It adds the AI layer on top of what you already do: infrastructure, pipelines, Kubernetes, monitoring and incidents.</p>
+      <p>Every topic follows the same path: why it exists, how it works, how the parts connect, a hands-on lab, how it runs in production, and how to explain it in an interview. You build every project on your own GitHub, so the proof of your work is yours.</p>
+      <p>What I do not promise: a job or a salary hike. What I do promise: you will understand, build and explain production-grade AI agents on cloud, with a portfolio to show for it.</p>
+    </details>
+
+    <details open>
+      <summary>Is this a good fit for me?</summary>
+      <div class="grid2 fit">
+        <div class="card">
+          <h3>A good fit if you are</h3>
+          <ul class="ticks">
+            <li>Around 5 to 20 years in IT</li>
+            <li>A DevOps, Cloud, SRE or Platform engineer</li>
+            <li>A Solution or Cloud Architect, Tech Lead or Engineering Manager</li>
+            <li>Ready to build hands-on, not just watch</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Not a good fit if you</h3>
+          <ul class="cross">
+            <li>Are a fresher or new to Cloud</li>
+            <li>Want a placement guarantee</li>
+            <li>Want maths-heavy data science or model research</li>
+            <li>Cannot give time on weekends</li>
+          </ul>
+        </div>
+      </div>
+      <p>Not sure where you fall? That is exactly what the call is for. If it is not right for you, I will tell you.</p>
+    </details>
+
+    <details open>
+      <summary>What if it feels too expensive?</summary>
+      <p>Look at it as the cost of staying where you are. Most experienced engineers already know their next role will expect AI: building it, running it, or leading teams that use it. The question is whether you learn it in a structured way, with real projects, or piece it together from random videos over the next year.</p>
+      <p>On the call I will share the fee and the payment options, and we will check honestly whether the program pays back for your role and your goals. If it does not, I will say so.</p>
+    </details>
+
+    <details open>
+      <summary>Will I have the time?</summary>
+      <p>The program is built for working professionals. Live sessions run on weekends only, across 10 weekends. Every session is recorded, so if you miss one, you catch up before the next weekend.</p>
+      <p>Plan for the live sessions plus a few hours during the week to finish your lab and push it to GitHub. If your next few months already have a big release, a move or exams, tell me on the call and we will pick the right batch.</p>
+    </details>
+  </div>
+</section>
+
+<!-- PREPARE -->
+<section id="prepare">
+  <div class="wrap narrow">
+    <p class="eyebrow">Come prepared</p>
+    <h2>Think about these three things before the call</h2>
+    <div class="grid3" style="margin-top:24px">
+      <div class="card"><h3>1. Where you are</h3><p>Your role, years of experience, and the cloud and tools you use every day.</p></div>
+      <div class="card"><h3>2. Where you want to be</h3><p>The role or responsibility you want in the next 12 to 18 months.</p></div>
+      <div class="card"><h3>3. What could stop you</h3><p>Time, budget, or doubts. Bring them. We will discuss them openly.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="final">
+  <div class="wrap">
+    <h2>Watched the video? Let's talk.</h2>
+    <p class="lead">If you have not booked your 1:1 call yet, pick a time below.</p>
+    <div class="btns">
+      <a class="btn btn-primary" href={CALENDLY} target="_blank" rel="noopener">Book your 1:1 call with Rahul</a>
+      <a class="btn btn-wa" href={WA_LINK} target="_blank" rel="noopener">WhatsApp Rahul</a>
+    </div>
+    <p class="small"><a href="/agentic-ai-course/">See the full Cloud2Agent program page</a></p>
+  </div>
+</section>
+
+  </main>
+  <Footer />
+  <div class="mbar">
+    <a class="b1" href={CALENDLY} target="_blank" rel="noopener">Book 1:1 call</a>
+    <a class="b2" href={WA_LINK} target="_blank" rel="noopener">WhatsApp</a>
+  </div>
+</BaseLayout>
+
+<style>
+h1,h2,h3{line-height:1.15;margin:0;font-weight:600;letter-spacing:-.01em}
+h1{font-size:clamp(34px,5.4vw,56px)}
+h2{font-size:clamp(26px,3.2vw,36px);margin-bottom:14px}
+h3{font-size:19px}
+p{margin:0 0 14px}
+.eyebrow{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--teal);margin-bottom:14px}
+.lead{font-size:19px;color:var(--slate);max-width:720px}
+section{padding:64px 0;border-top:1px solid var(--rule)}
+section.first{border-top:none}
+.narrow{max-width:880px}
+
+.hero{padding:64px 0 48px}
+.hero .sub{font-size:22px;font-weight:500;margin:16px 0 28px;max-width:760px}
+
+/* video */
+.video{position:relative;aspect-ratio:16/9;width:100%;max-width:960px;border-radius:12px;overflow:hidden;background:var(--graphite);border:1px solid var(--rule)}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video-soon{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;color:var(--stone)}
+.video-soon strong{font-size:24px}
+.video-soon span{color:#C9CFCB;max-width:520px}
+.video-soon a{color:#7FD1BC}
+.chapters{margin-top:28px;max-width:960px}
+.chapters ol{margin:0;padding-left:22px;font-size:17px;columns:2;column-gap:40px}
+.chapters li{margin-bottom:8px;break-inside:avoid}
+@media(max-width:820px){.chapters ol{columns:1}}
+
+/* buttons */
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:8px;font-weight:600;font-size:16px;text-decoration:none;border:1.5px solid var(--graphite);transition:transform .15s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--graphite);color:var(--stone)}
+.btn-primary:hover{background:var(--teal);color:var(--stone)}
+.btn-wa{background:#1F9D55;border-color:#1F9D55;color:#fff}
+.btn-wa:hover{background:#178246;color:#fff}
+
+/* cards */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+@media(max-width:820px){.grid2,.grid3{grid-template-columns:1fr}}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:24px}
+.card h3{margin-bottom:10px}
+.card p:last-child{margin-bottom:0}
+.fit{margin:16px 0 18px}
+ul.ticks,ul.cross{list-style:none;margin:0;padding:0}
+ul.ticks li,ul.cross li{position:relative;padding-left:30px;margin-bottom:10px}
+ul.ticks li::before{content:"✓";position:absolute;left:0;top:0;color:var(--teal);font-weight:700}
+ul.cross li::before{content:"✕";position:absolute;left:0;top:0;color:#B4483C;font-weight:700}
+
+/* faq */
+.faq details{border-bottom:1px solid var(--rule);padding:22px 0}
+.faq details:first-of-type{border-top:2px solid var(--graphite);margin-top:24px}
+.faq summary{cursor:pointer;font-weight:600;font-size:22px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--slate);font-size:24px;line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq details p{margin:14px 0 0;color:#333a36;font-size:17px;line-height:1.6}
+
+/* final */
+.final{text-align:center}
+.final .btns{justify-content:center}
+.final .lead{margin:0 auto}
+.final .small{margin-top:20px;font-size:15px}
+.final .small a{color:var(--graphite)}
+
+/* sticky mobile bar */
+.mbar{display:none}
+@media(max-width:820px){
+  .mbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--stone);border-top:1px solid var(--rule);padding:10px 12px}
+  .mbar a{display:flex;justify-content:center;align-items:center;padding:12px 8px;border-radius:8px;font-weight:600;font-size:15px;text-decoration:none}
+  .mbar .b1{background:var(--graphite);color:var(--stone)}
+  .mbar .b2{background:#1F9D55;color:#fff}
+  main{padding-bottom:64px}
+}
+</style>
